@@ -80,7 +80,7 @@ def cluster_profiles(base):
 
     profils = base.groupby("cluster").agg({
         "Recence": "mean",
-        "Frequence": "count",
+        "Frequence": "mean",
         "Quantite_totale": "mean",
         "Montant": "mean"
     }).round(1)
@@ -96,33 +96,41 @@ def cluster_sizes(base):
 
 def plot_cluster_sizes(base):
     sizes = base["cluster"].value_counts().sort_index()
+    percentages = sizes / sizes.sum() * 100
 
-    fig, ax = plt.subplots()
-    sizes.plot(kind="bar", ax=ax)
-    ax.set_title("Taille des clusters")
+    fig, ax = plt.subplots(figsize=(8,5))
+    bars = ax.bar(sizes.index, sizes.values)
+
+    for bar, pct in zip(bars, percentages):
+        ax.text(
+            bar.get_x() + bar.get_width()/2,
+            bar.get_height(),
+            f"{pct:.1f}%",
+            ha='center',
+            va='bottom'
+        )
+
+    ax.set_title("Répartition des clients par cluster", fontsize=16)
     ax.set_xlabel("Cluster")
     ax.set_ylabel("Nombre de clients")
 
     return fig
 
+
 def plot_cluster_profiles(profiles):
-    fig, ax = plt.subplots()
-    profiles.plot(kind="bar", ax=ax)
-    ax.set_title("Profil moyen des clusters")
-    ax.set_ylabel("Valeur moyenne")
+    profiles_norm = (profiles - profiles.min()) / (profiles.max() - profiles.min())
+
+    fig, ax = plt.subplots(figsize=(10,6))
+    profiles_norm.plot(kind="bar", ax=ax)
+
+    ax.set_title("Profils relatifs des clusters", fontsize=16)
+    ax.set_ylabel("Valeur normalisée")
 
     return fig
 
 
 
-
-
-
 def plot_clusters_tsne(base_norm, labels):
-    """
-    Visualisation t-SNE des clusters K-Means
-    """
-
     tsne = manifold.TSNE(
         n_components=2,
         perplexity=30,
@@ -135,23 +143,30 @@ def plot_clusters_tsne(base_norm, labels):
         base_norm[["Recence", "Frequence", "Quantite_totale", "Montant"]]
     )
 
-    fig, ax = plt.subplots(figsize=(10, 7))
+    df_tsne = pd.DataFrame({
+        "x": X_tsne[:,0],
+        "y": X_tsne[:,1],
+        "cluster": labels
+    })
+
+    fig, ax = plt.subplots(figsize=(10,7))
 
     sns.scatterplot(
-        x=X_tsne[:, 0],
-        y=X_tsne[:, 1],
-        hue=labels,
+        data=df_tsne,
+        x="x", y="y",
+        hue="cluster",
         palette="Set1",
-        alpha=0.6,
-        ax=ax,
-        legend="full"
+        alpha=0.5,
+        s=40,
+        ax=ax
     )
 
-    ax.set_title("Visualisation t-SNE 2D des clusters K-Means", fontsize=16)
+    ax.set_title("Projection t-SNE des clusters clients", fontsize=16)
     ax.set_xlabel("t-SNE 1")
     ax.set_ylabel("t-SNE 2")
 
     return fig
+
 
 
 def plot_transactions_by_day(df):
@@ -187,8 +202,6 @@ def plot_transactions_by_day(df):
 
     return fig
 
-import matplotlib.pyplot as plt
-import seaborn as sns
 
 def plot_top5_products(df):
     """

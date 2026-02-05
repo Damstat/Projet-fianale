@@ -36,53 +36,9 @@ st.set_page_config(
     layout="wide"
 )
 
-st.markdown("""
-    <style>
-
-    
-    .stButton button {
-        background-color: #4CAF50;
-        color: white;
-        font-weight: bold;
-    }
-
-
-            
-    /* Fond personnalisé de la barre lateral(siderbar) */
-        section[data-testid="stSidebar"] {
-        background-image: url("https://www.codewithrandom.com/wp-content/uploads/2022/10/Number-Guessing-Game-using-JavaScript-3.png");
-      }
-
-    /* Changer la couleur des titres et textes dans la sidebar */
-        section[data-testid="stSidebar"] {
-        color: bold ! important; 
-        font-weight: bold;
-    }
-
-    /* Facultatif : pour changer la couleur de fond des selectbox */
-        section[data-testid="stSidebar"].stSelectbox {
-        background-color: #FFFFFF;
-        border-radius: 8px;
-    }
-            
-     /* centrage des bonton et mise en forme */
-                 
-    .stButton>button {
-        font-size: 12px;
-        height: 5em;
-        width: 25em;
-    }
-    
-    .main {
-        background-image: url("https://www.codewithrandom.com/wp-content/uploads/2022/10/Number-Guessing-Game-using-JavaScript-3.png");
-        background-size: cover;
-        background-position: center;
-        color: black;
-    }
-            
-    </style> """, unsafe_allow_html=True)
-
-
+# ==============================
+# TITRE
+# ==============================
 st.title("Application de Data Mining – E-commerce")
 
 # ==============================
@@ -143,6 +99,9 @@ menu = st.sidebar.radio(
 # ==============================
 # UPLOAD
 # ==============================
+
+
+st.sidebar.markdown("### Charger les données")
 uploaded_file = st.sidebar.file_uploader(
     "Charger la base de données",
     type=["csv", "xlsx"]
@@ -224,6 +183,7 @@ def remove_missing_values(df, method="drop"):
 # ACCUEIL
 # ==============================
 if menu == "Accueil":
+
     st.markdown("""
     ### Objectif de l’application
     Cette application permet d’exploiter des techniques de data mining pour :
@@ -232,6 +192,7 @@ if menu == "Accueil":
     - scorer les clients (RFM),
     - recommander des produits.
     """)
+
     if df is not None:
         st.subheader("Aperçu des données")
         st.dataframe(df.head())
@@ -258,8 +219,8 @@ if menu == "Accueil":
 
             st.success("Nettoyage appliqué à toute l'application ✅")
 
-        # Affichage de dimention apres nettoiyage
-        st.write("Dimensions après nettoyage :", st.session_state.df_clean.shape)
+            # Affichage de dimention apres nettoiyage
+            st.write("Dimensions après nettoyage :", st.session_state.df_clean.shape)
 
 # ==============================
 # ANALYSE DESCRIPTIVE
@@ -355,7 +316,7 @@ elif menu == "RFM":
     if df is None:
         st.warning("Veuillez charger une base de données.")
     else:
-        st.subheader("📌 Analyse RFM des clients")
+        st.subheader("Analyse RFM des clients")
 
 
         df_used = st.session_state.df_clean
@@ -364,9 +325,6 @@ elif menu == "RFM":
             rfm_segmented = cached_rfm(df_used)
 
         st.success("Analyse RFM terminée")
-
-
-
 
         st.subheader("Recherche du profil d’un client")
 
@@ -406,3 +364,58 @@ elif menu == "RFM":
         st.dataframe(segment_summary(rfm_segmented))
 
         st.pyplot(plot_rfm_segments(rfm_segmented))
+
+# ==============================
+# STYLES CSS
+# ==============================
+st.markdown("""
+    <style>
+
+    
+    .stButton button {
+        background-color: #4CAF50;
+        color: white;
+        font-weight: bold;
+    }
+
+
+            
+    /* Fond personnalisé de la barre lateral(siderbar) */
+        section[data-testid="stSidebar"] {
+        background-image: url("https://www.codewithrandom.com/wp-content/uploads/2022/10/Number-Guessing-Game-using-JavaScript-3.png");
+      }
+
+    /* Changer la couleur des titres et textes dans la sidebar */
+        section[data-testid="stSidebar"] {
+        color: bold ! important; 
+        font-weight: bold;
+    }
+
+    /* Facultatif : pour changer la couleur de fond des selectbox */
+        section[data-testid="stSidebar"].stSelectbox {
+        background-color: #FFFFFF;
+        border-radius: 8px;
+    }
+            
+     /* centrage des bonton et mise en forme */
+                 
+    .stButton>button {
+        font-size: 12px;
+        height: 5em;
+        width: 25em;
+    }
+    
+    .stApp {
+        background-image: url("https://images.unsplash.com/photo-1519389950473-47ba0277781c");
+        background-size: cover;
+        background-position: center;
+    }
+
+    /* Zone centrale */
+    .block-container {
+        background-color: rgba(255, 255, 255, 0.9);
+        padding: 2rem;
+        border-radius: 15px;
+    }
+            
+    </style> """, unsafe_allow_html=True)

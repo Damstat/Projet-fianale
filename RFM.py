@@ -80,16 +80,17 @@ def segment_clients(rfm):
 
 
 def segment_summary(rfm):
-    """
-    Résumé par segment
-    """
-
-    return rfm.groupby("Segment").agg({
-        "CustomerID": "count",
-        "Montant": "mean",
-        "Frequence": "mean",
-        "Recence": "mean"
-    }).round(1)
+    return (
+        rfm.groupby("Segment")
+        .agg(
+            Nb_Clients=("CustomerID", "nunique"),
+            Montant_Moyen=("Montant", "mean"),
+            Frequence_Moyenne=("Frequence", "mean"),
+            Recence_Moyenne=("Recence", "mean")
+        )
+        .round(1)
+        .reset_index()
+    )
 
 
 def plot_rfm_segments(rfm):
